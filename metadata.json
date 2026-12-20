@@ -1,0 +1,6 @@
+{
+  "name": "JA BATTLE Admin Panel",
+  "description": "Operations console for JA BATTLE esports tournaments, room credentials, wallet payouts, results, leaderboards, and player management connected to the shared Firebase database.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
