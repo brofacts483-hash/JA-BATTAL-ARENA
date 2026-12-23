@@ -21,6 +21,8 @@ import {
   X,
   Check,
   Loader2,
+  Mail,
+  Copy,
 } from 'lucide-react';
 import {
   db,
@@ -89,6 +91,23 @@ export function PlayersModule() {
     nextStatus: AccountStatus;
   } | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [copiedEmailUid, setCopiedEmailUid] = useState<string | null>(null);
+
+  const handleCopyEmail = (uid: string, email?: string) => {
+    if (!email) return;
+    navigator.clipboard?.writeText(email).then(
+      () => {
+        setCopiedEmailUid(uid);
+        showToast(`Copied email: ${email}`, 'success');
+        window.setTimeout(() => {
+          setCopiedEmailUid((prev) => (prev === uid ? null : prev));
+        }, 1800);
+      },
+      () => {
+        showToast('Could not copy email to clipboard.', 'error');
+      }
+    );
+  };
 
   // Badge management state
   const [badgePlayer, setBadgePlayer] = useState<UserProfile | null>(null);
@@ -375,7 +394,7 @@ export function PlayersModule() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search name, IGN, badge, email..."
+          placeholder="Search name, Gmail, IGN, FF UID, badge..."
           className="w-full md:w-80"
         />
       </div>
@@ -439,12 +458,37 @@ export function PlayersModule() {
                           )}
                         </div>
                         <p className="text-[11px] text-zinc-400 truncate">
-                          {p.freeFireIgn || p.email}
+                          {p.freeFireIgn || 'No IGN'}
                           {p.freeFireUid ? ` · FF ${p.freeFireUid}` : ''}
                         </p>
                       </div>
                     </div>
                     <StatusText status={p.accountStatus} />
+                  </div>
+
+                  {/* Player Gmail row */}
+                  <div className="flex items-center justify-between gap-2 bg-[#09090D] border border-white/5 rounded-lg px-2.5 py-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Mail className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+                      <span className="font-mono text-zinc-200 truncate">
+                        {p.email || '—'}
+                      </span>
+                    </div>
+                    {p.email && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyEmail(p.uid, p.email)}
+                        aria-label={`Copy email for ${p.fullName || p.email}`}
+                        className="inline-flex items-center gap-1 text-[11px] text-[#EAB308] hover:text-white shrink-0 px-1.5 py-0.5 rounded"
+                      >
+                        {copiedEmailUid === p.uid ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedEmailUid === p.uid ? 'Copied' : 'Copy'}
+                      </button>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs bg-[#09090D] border border-white/5 rounded-lg p-2.5">
@@ -535,6 +579,7 @@ export function PlayersModule() {
               <thead>
                 <tr className="border-b border-white/10 text-[11px] font-medium text-zinc-400">
                   <th className="py-3 px-4">Player</th>
+                  <th className="py-3 px-4">Gmail / Email</th>
                   <th className="py-3 px-4">Free Fire</th>
                   <th className="py-3 px-4">Badges</th>
                   <th className="py-3 px-4 text-right">Wallet</th>
@@ -550,7 +595,7 @@ export function PlayersModule() {
                   return (
                     <tr key={p.uid} className="hover:bg-white/[0.02] transition-colors">
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-3 min-w-[200px]">
+                        <div className="flex items-center gap-3 min-w-[180px]">
                           <div className="relative shrink-0">
                             {p.photoUrl ? (
                               <SafeImage
@@ -602,9 +647,36 @@ export function PlayersModule() {
                                 />
                               )}
                             </div>
-                            <p className="text-xs text-zinc-400 truncate max-w-[180px]">{p.email}</p>
+                            {p.username && (
+                              <p className="text-[11px] text-zinc-500 truncate max-w-[165px]">
+                                @{p.username}
+                              </p>
+                            )}
                           </div>
                         </div>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap text-xs">
+                        {p.email ? (
+                          <div className="flex items-center gap-1.5">
+                            <Mail className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+                            <span className="font-mono text-zinc-200 select-all">{p.email}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyEmail(p.uid, p.email)}
+                              aria-label={`Copy email for ${p.fullName || p.email}`}
+                              title="Copy Gmail"
+                              className="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                            >
+                              {copiedEmailUid === p.uid ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-zinc-500">—</span>
+                        )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap text-xs">
                         <div className="text-zinc-200">{p.freeFireIgn || '—'}</div>
@@ -970,6 +1042,27 @@ export function PlayersModule() {
                       {detailPlayer.freeFireUid || '—'}
                     </span>
                   </p>
+                  {detailPlayer.email && (
+                    <div className="flex items-center gap-1.5 mt-1 text-xs">
+                      <Mail className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+                      <span className="font-mono text-zinc-200 select-all truncate">
+                        {detailPlayer.email}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyEmail(detailPlayer.uid, detailPlayer.email)}
+                        aria-label="Copy player email"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#EAB308] hover:text-white shrink-0 ml-1"
+                      >
+                        {copiedEmailUid === detailPlayer.uid ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedEmailUid === detailPlayer.uid ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -1460,6 +1460,11 @@ export function TournamentsModule({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-white truncate">{displayIgn}</p>
+                          {u?.email && (
+                            <p className="text-[11px] font-mono text-[#C4B5FD] truncate">
+                              {u.email}
+                            </p>
+                          )}
                           <p className="text-[11px] font-mono text-zinc-500 truncate">
                             FF: {r.playerFfUid || u?.freeFireUid || '—'} · {r.teamName || 'Solo'}
                           </p>
@@ -1543,6 +1548,11 @@ export function TournamentsModule({
                       <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-2.5 px-3 text-white font-medium">
                           <div>{displayIgn}</div>
+                          {u?.email && (
+                            <div className="text-[11px] font-mono text-[#C4B5FD] select-all">
+                              {u.email}
+                            </div>
+                          )}
                           <div className="text-[11px] font-mono text-zinc-500">{r.userId}</div>
                         </td>
                         <td className="py-2.5 px-3 font-mono tabular-nums text-zinc-300 text-xs">
